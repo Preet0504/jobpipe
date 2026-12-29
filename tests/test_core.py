@@ -442,7 +442,10 @@ def test_agreements_are_accepted_only_when_you_said_so():
     assert ask({"gre": "312"}, "GRE Score", ["313 out of 340", "312 out of 340"]) == "312 out of 340"
 
 
-def test_ratings_us_locations_and_cpt_are_fixed_answers():
+def test_ratings_us_locations_and_cpt_are_fixed_answers(monkeypatch):
+    async def no_model(*a, **k):
+        return {}                                    # the Santa Barbara question reaches the model; the test must not need one
+    monkeypatch.setattr(answers, "llm_json", no_model)
     p = {**P, "facts": {"always_top_rating": True, "say_yes_to_cpt": True}, "willing_to_relocate": True}
 
     def ask(label, options, kind="radio"):
