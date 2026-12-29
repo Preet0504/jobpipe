@@ -6,9 +6,12 @@
 Finds new-grad and internship roles, scores them against your resumes with a model that runs on *your* computer,
 fills in the application forms, and keeps a tracker of every reply.
 
-[![tests](https://github.com/Preet0504/jobpipe/actions/workflows/tests.yml/badge.svg)](https://github.com/Preet0504/jobpipe/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?logo=python&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-browser%20automation-2ead33?logo=playwright&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-local%20models-000000?logo=ollama&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
 
 <img src="docs/home.png" alt="jobpipe's Home page: six workers filling in applications at once, with a Start button and a list of what needs you" width="900">
 
