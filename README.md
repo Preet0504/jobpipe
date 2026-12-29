@@ -237,3 +237,9 @@ The page is plain HTML, CSS and JavaScript with no build step and no outside fil
 ## License
 
 [MIT](LICENSE). Use it, change it, share it. There is no warranty, and you are responsible for the applications submitted in your name.
+
+## Support
+
+jobpipe is free and always will be. If it saved you some evenings, you can [buy me a coffee](https://buymeacoffee.com/pretz). A star on the repo helps too.
+
+<a href="https://buymeacoffee.com/pretz"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
