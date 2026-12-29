@@ -1,0 +1,19 @@
+# Only code goes into git. Your profile, data, resumes, browser profile and local settings never do.
+/*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/run.sh
+!/run.bat
+!/docs/
+!/LICENSE
+!/CONTRIBUTING.md
+!/.github/
+!/jobpipe/
+!/tests/
+!/config/
+/config/*
+!/config/filters.json
+__pycache__/
+*.pyc

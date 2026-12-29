@@ -1,0 +1,580 @@
+{
+ "confirmed": false,
+ "contact": {
+  "first_name": "",
+  "last_name": "",
+  "preferred_name": "",
+  "email": "",
+  "school_email": "",
+  "phone": "",
+  "city": "",
+  "state": "",
+  "country": "",
+  "street_address": "",
+  "postal_code": ""
+ },
+ "links": {
+  "linkedin": "",
+  "github": "",
+  "website": ""
+ },
+ "education": [],
+ "experience": [],
+ "projects": [],
+ "resumes": {},
+ "work_authorization": {
+  "visa_status": "",
+  "authorized_to_work_in_us": null,
+  "requires_sponsorship_now_or_future": null,
+  "us_citizen": null,
+  "permanent_resident": null
+ },
+ "demographics": {
+  "gender": null,
+  "race": null,
+  "hispanic_or_latino": null,
+  "veteran": null,
+  "disability": null,
+  "sexual_orientation": null,
+  "pronouns": null
+ },
+ "relatives_at_companies": null,
+ "previous_employers_extra": [],
+ "transcript": null,
+ "sponsorship_details": "",
+ "willing_to_relocate": null,
+ "earliest_start_date": "",
+ "earliest_internship_start": "",
+ "salary_expectation": "",
+ "how_did_you_hear": "",
+ "answers": {},
+ "facts": {
+  "no_convictions": null,
+  "no_security_clearance": null,
+  "no_restrictive_agreements": null,
+  "accepts_drug_test": null,
+  "not_referred": null,
+  "languages": null,
+  "authorized_for_any_employer": null,
+  "knows_no_one": null,
+  "never_terminated": null,
+  "needs_no_accommodation": null,
+  "citizenship": null,
+  "accepts_agreements": null,
+  "on_cpt": null,
+  "gre": null,
+  "no_sat_act": null,
+  "notice_period_months": null,
+  "willing_to_travel": null,
+  "never_debarred": null,
+  "coding_time_enjoyed": null,
+  "hobby": null,
+  "always_top_rating": null,
+  "say_yes_to_cpt": null
+ },
+ "fields": {
+  "citizenship": {
+   "ask": "Which country or countries the applicant is a citizen or permanent resident of",
+   "categories": [
+    "work",
+    "export"
+   ],
+   "value": null
+  },
+  "us_citizen": {
+   "ask": "Is a United States citizen",
+   "categories": [
+    "work",
+    "export"
+   ],
+   "from": "work_authorization.us_citizen"
+  },
+  "us_permanent_resident": {
+   "ask": "Is a US lawful permanent resident (green card holder)",
+   "categories": [
+    "work",
+    "export"
+   ],
+   "from": "work_authorization.permanent_resident"
+  },
+  "us_person": {
+   "ask": "Is a 'US person' under export control law (citizen, green card holder, refugee or asylee)",
+   "categories": [
+    "work",
+    "export"
+   ],
+   "value": null
+  },
+  "visa_status": {
+   "ask": "Current US visa or immigration status",
+   "categories": [
+    "work",
+    "export"
+   ],
+   "from": "work_authorization.visa_status"
+  },
+  "on_cpt": {
+   "ask": "Is on CPT right now, today (says nothing about a job that starts after graduation)",
+   "categories": [
+    "work"
+   ],
+   "from": "facts.on_cpt"
+  },
+  "authorized_to_work_us": {
+   "ask": "Is legally authorized to work in the United States",
+   "categories": [
+    "work"
+   ],
+   "from": "work_authorization.authorized_to_work_in_us"
+  },
+  "needs_sponsorship": {
+   "ask": "Will need visa sponsorship from an employer, now or in the future",
+   "categories": [
+    "work"
+   ],
+   "from": "work_authorization.requires_sponsorship_now_or_future"
+  },
+  "unrestricted_work_authorization": {
+   "ask": "Has unrestricted, permanent authorization to work for any US employer with no sponsorship ever",
+   "categories": [
+    "work"
+   ],
+   "value": null
+  },
+  "pending_immigration_case": {
+   "ask": "Has a pending immigration petition or case (H-1B, green card)",
+   "categories": [
+    "work"
+   ],
+   "value": null
+  },
+  "holds_security_clearance": {
+   "ask": "Holds or has ever held a government security clearance",
+   "categories": [
+    "export"
+   ],
+   "value": null
+  },
+  "eligible_for_security_clearance": {
+   "ask": "Is eligible to obtain a US security clearance",
+   "categories": [
+    "export"
+   ],
+   "value": null
+  },
+  "current_degree": {
+   "ask": "Degree being studied now, school, and whether still a student",
+   "categories": [
+    "education"
+   ],
+   "value": null
+  },
+  "graduation_date": {
+   "ask": "When the current degree finishes",
+   "categories": [
+    "education",
+    "availability"
+   ],
+   "value": null
+  },
+  "gpa": {
+   "ask": "GPA of the current degree",
+   "categories": [
+    "education"
+   ],
+   "value": null
+  },
+  "bachelors_degree": {
+   "ask": "Undergraduate degree already completed",
+   "categories": [
+    "education"
+   ],
+   "value": null
+  },
+  "gre_score": {
+   "ask": "GRE score",
+   "categories": [
+    "education"
+   ],
+   "from": "facts.gre"
+  },
+  "sat_act_score": {
+   "ask": "SAT or ACT score",
+   "categories": [
+    "education"
+   ],
+   "value": null
+  },
+  "publications": {
+   "ask": "Published research papers",
+   "categories": [
+    "education"
+   ],
+   "value": null
+  },
+  "employers": {
+   "ask": "Which companies the applicant has ever worked for, as employee, intern or contractor",
+   "categories": [
+    "experience",
+    "history"
+   ],
+   "value": null
+  },
+  "applied_before": {
+   "ask": "Has applied to this particular company before",
+   "categories": [
+    "history"
+   ],
+   "value": null
+  },
+  "knows_someone_there": {
+   "ask": "Knows, or is related to, anyone who works at the company",
+   "categories": [
+    "history"
+   ],
+   "value": null
+  },
+  "was_referred": {
+   "ask": "Was referred by someone",
+   "categories": [
+    "history"
+   ],
+   "value": null
+  },
+  "ever_terminated": {
+   "ask": "Has ever been fired, terminated or asked to resign",
+   "categories": [
+    "history",
+    "legal"
+   ],
+   "value": null
+  },
+  "ever_convicted": {
+   "ask": "Has ever been convicted of a crime",
+   "categories": [
+    "legal"
+   ],
+   "value": null
+  },
+  "ever_debarred": {
+   "ask": "Has ever been debarred or excluded by a government agency",
+   "categories": [
+    "legal"
+   ],
+   "value": null
+  },
+  "has_restrictive_agreements": {
+   "ask": "Is bound by a non-compete or other agreement that limits this job",
+   "categories": [
+    "legal"
+   ],
+   "value": null
+  },
+  "agrees_to_background_and_drug_checks": {
+   "ask": "Agrees to a background check or drug test",
+   "categories": [
+    "legal",
+    "consent"
+   ],
+   "value": null
+  },
+  "needs_accommodation": {
+   "ask": "Needs a disability accommodation",
+   "categories": [
+    "about"
+   ],
+   "value": null
+  },
+  "can_perform_essential_functions": {
+   "ask": "Can perform the essential functions of the job",
+   "categories": [
+    "about"
+   ],
+   "value": null
+  },
+  "willing_to_relocate": {
+   "ask": "Willing to relocate, or to work on site or hybrid, anywhere in the United States",
+   "categories": [
+    "location"
+   ],
+   "from": "willing_to_relocate"
+  },
+  "willing_to_travel": {
+   "ask": "Willing to travel for work, any amount",
+   "categories": [
+    "location"
+   ],
+   "from": "facts.willing_to_travel"
+  },
+  "open_to_international_rotation": {
+   "ask": "Open to an international rotation",
+   "categories": [
+    "location"
+   ],
+   "value": null
+  },
+  "current_location": {
+   "ask": "Where the applicant lives now",
+   "categories": [
+    "location"
+   ],
+   "value": null
+  },
+  "earliest_start_full_time": {
+   "ask": "Earliest start date for a full-time job (cannot start immediately)",
+   "categories": [
+    "availability"
+   ],
+   "from": "earliest_start_date"
+  },
+  "earliest_start_internship": {
+   "ask": "Earliest start date for an internship (cannot start immediately)",
+   "categories": [
+    "availability"
+   ],
+   "from": "earliest_internship_start"
+  },
+  "notice_period_months": {
+   "ask": "Notice period in months",
+   "categories": [
+    "availability"
+   ],
+   "from": "facts.notice_period_months"
+  },
+  "salary_expectation": {
+   "ask": "Salary expectation",
+   "categories": [
+    "availability"
+   ],
+   "from": "salary_expectation"
+  },
+  "experience_robotics": {
+   "ask": "Has hands-on robotics experience",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "experience_python_production": {
+   "ask": "Has written Python or C++ used in real work or production",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "experience_research_data_pipelines": {
+   "ask": "Has built data pipelines or data systems, including for scientific or biomedical research",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "experience_low_code_agents": {
+   "ask": "Has built agents or automations with no-code or low-code tools",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "experience_ansys": {
+   "ask": "Has used ANSYS",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "uses_generative_ai": {
+   "ask": "Has used generative AI tools for real work and refined prompts",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "years_building_agentic_ai": {
+   "ask": "How long the applicant has built agentic AI or LLM applications",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "certifications": {
+   "ask": "Professional certifications or licenses",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "heard_about_job": {
+   "ask": "How the applicant heard about the job",
+   "categories": [
+    "about"
+   ],
+   "from": "how_did_you_hear"
+  },
+  "gender": {
+   "ask": "Gender",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.gender"
+  },
+  "pronouns": {
+   "ask": "Pronouns",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.pronouns"
+  },
+  "race": {
+   "ask": "Race or ethnicity",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.race"
+  },
+  "hispanic_or_latino": {
+   "ask": "Is Hispanic or Latino",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.hispanic_or_latino"
+  },
+  "veteran": {
+   "ask": "Is a veteran or current or transitioning military service member",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.veteran"
+  },
+  "disability": {
+   "ask": "Has a disability",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.disability"
+  },
+  "sexual_orientation": {
+   "ask": "Sexual orientation",
+   "categories": [
+    "about"
+   ],
+   "from": "demographics.sexual_orientation"
+  },
+  "over_18": {
+   "ask": "Is at least 18 years old",
+   "categories": [
+    "about"
+   ],
+   "value": null
+  },
+  "languages": {
+   "ask": "Spoken languages",
+   "categories": [
+    "about"
+   ],
+   "from": "facts.languages"
+  },
+  "hobby": {
+   "ask": "Hobby outside work",
+   "categories": [
+    "about"
+   ],
+   "from": "facts.hobby"
+  },
+  "time_spent_enjoying_coding": {
+   "ask": "Share of time the applicant enjoys spending on coding",
+   "categories": [
+    "about"
+   ],
+   "from": "facts.coding_time_enjoyed"
+  },
+  "accepts_agreements": {
+   "ask": "Accepts arbitration agreements, work-product agreements, acknowledgments and privacy notices",
+   "categories": [
+    "consent"
+   ],
+   "value": null
+  },
+  "certifies_application_is_true": {
+   "ask": "Certifies that the information in the application is true and complete",
+   "categories": [
+    "consent"
+   ],
+   "value": null
+  },
+  "wants_marketing_messages": {
+   "ask": "Wants marketing emails or text messages",
+   "categories": [
+    "consent"
+   ],
+   "value": null
+  },
+  "pending_offer_deadlines": {
+   "ask": "Has outstanding offers or upcoming offer deadlines",
+   "categories": [
+    "history",
+    "availability"
+   ],
+   "value": null
+  },
+  "preferred_locations": {
+   "ask": "Preferred office locations, best first",
+   "categories": [
+    "location"
+   ],
+   "value": null
+  },
+  "experience_ai_agents_and_rag": {
+   "ask": "Has personally built multi-step AI agents that call tools, and RAG pipelines with embeddings and vector databases",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "experience_customer_facing": {
+   "ask": "Has worked directly with external customers or clients in a technical role",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "self_rating": {
+   "ask": "How the applicant rates their own skill or familiarity on any scale",
+   "categories": [
+    "experience"
+   ],
+   "value": null
+  },
+  "needs_cpt_for_role": {
+   "ask": "Would need CPT authorization for an internship or job (graduation may be delayed)",
+   "categories": [
+    "work",
+    "availability"
+   ],
+   "value": null
+  },
+  "polygraph_willing": {
+   "ask": "Willing to take a polygraph examination",
+   "categories": [
+    "consent",
+    "legal"
+   ],
+   "value": null
+  },
+  "deemed_export_applies": {
+   "ask": "The deemed export rule affects the applicant's employment",
+   "categories": [
+    "export",
+    "work"
+   ],
+   "value": null
+  },
+  "previously_interviewed": {
+   "ask": "Has previously interviewed with the company being applied to",
+   "categories": [
+    "history"
+   ],
+   "value": null
+  }
+ }
+}

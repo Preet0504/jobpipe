@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jobpipe</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#/home">job<b>pipe</b></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#/home" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span>Home</span><i class="pip-count" id="nav-need" hidden></i></a>
+    <a href="#/dashboard" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></a>
+    <a href="#/tracker" data-view="tracker"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Tracker</span></a>
+    <a href="#/profile" data-view="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span><i class="pip-count dot-only" id="nav-profile" hidden></i></a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge" id="mode"></span>
+  <span class="badge hide-small" id="hw"></span>
+  <span class="badge warn" id="power" hidden></span>
+</header>
+
+<main>
+  <!-- HOME: start it, watch it, answer what it cannot -->
+  <section class="view" id="view-home">
+    <div id="setup"></div>
+    <div class="panel run" id="runpanel"></div>
+    <div class="tiles">
+      <div class="tile good"><div class="n" id="t-today">–</div><div class="l">applied today</div></div>
+      <div class="tile"><div class="n" id="t-total">–</div><div class="l">applied all time</div></div>
+      <div class="tile good"><div class="n" id="t-run">0</div><div class="l">applied this run</div></div>
+      <div class="tile warn"><div class="n" id="t-need">0</div><div class="l">waiting for you</div></div>
+    </div>
+
+    <h2>Workers <span class="badge" id="wcap"></span></h2>
+    <div class="grid" id="workers"></div>
+
+    <h2>Needs your attention <span class="count" id="need-count" data-n="0"></span></h2>
+    <div id="handoff"></div>
+    <div id="questions"></div>
+    <div class="empty" id="nothing" hidden>Nothing is waiting for you.</div>
+    <div id="checks"></div>
+    <div class="hint" id="inbox-hint" hidden></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard" hidden>
+    <h2>Your search</h2>
+    <div class="dash">
+      <div class="panel wide"><h3 id="where-title">Where your jobs went</h3><div class="stack" id="where"></div><div class="legend" id="where-legend"></div></div>
+      <div class="panel"><h3>Applications per day, last 14 days</h3><div class="bars" id="days"></div></div>
+      <div class="panel"><h3>Results by platform</h3><div id="platforms"></div><div class="legend"><span><i class="c-good"></i>confirmed</span><span><i class="c-info"></i>sent, not confirmed</span><span><i class="c-warn"></i>needs you</span><span><i class="c-bad"></i>failed</span></div></div>
+      <div class="panel wide"><h3>Why jobs were filtered out</h3><div id="reasons"></div></div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="view" id="view-tracker" hidden>
+    <h2 id="tracker-title">Tracker <span class="badge beta" title="This section is still being tested">Beta</span> <span class="badge" id="tracker-count"></span></h2>
+    <div class="hint beta-note">Stages after “Applied” are read from your email by a small model on this computer, so they can be wrong. Open the email before you act on an interview or an offer.</div>
+    <div class="tabs" id="stages"></div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Applied</th><th>Last update</th><th>Via</th><th>Latest note</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="hint" id="rows-more"></div>
+    <div class="hint" id="rows-unplaced"></div>
+  </section>
+
+  <!-- PROFILE: who you are, what to search for, which model, Gmail -->
+  <section class="view" id="view-profile" hidden>
+    <div id="profile-root"></div>
+  </section>
+</main>
+<div id="toasts"></div>
+<footer>Everything stays on this computer. Nothing here is sent anywhere.</footer>
+
+<script src="/static/app.js"></script>
+<script src="/static/profile.js"></script>
+<script>route();</script>
+</body>
+</html>

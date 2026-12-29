@@ -1,0 +1,28 @@
+{
+  "posted_within": "14d",
+  "job_types": ["new_grad", "internship"],
+  "graduation_year": 2027,
+  "internship_terms": ["Summer 2027"],
+  "role_keywords": ["software", "backend", "back end", "full stack", "fullstack", "frontend", "data engineer", "data analyst", "analytics engineer", "machine learning", "ml engineer", "ai engineer", "platform engineer", "infrastructure", "forward deployed", "solutions engineer", "developer", "sde", "swe"],
+  "exclude_title_keywords": ["senior", "sr", "staff", "principal", "lead", "manager", "director", "ii", "iii", "iv", "phd", "mechanical", "electrical", "civil", "hardware", "firmware", "sales", "nurse", "engineer 2", "engineer 3"],
+  "country": "US",
+  "remote_ok": true,
+  "max_years_experience": 2,
+  "min_salary_annual_usd": null,
+  "min_hourly_usd": null,
+  "sponsorship": { "exclude_no_sponsorship": true, "exclude_citizenship_or_clearance": true },
+  "min_match_score": 55,
+  "max_per_company": 5,
+  "exclude_companies": [],
+  "jobright": {
+    "enabled": true,
+    "pages": 5,
+    "queries": ["new grad software engineer", "software engineer new grad 2027", "software engineer intern summer 2027", "new grad backend engineer", "new grad full stack engineer", "new grad machine learning engineer", "new grad ai engineer", "forward deployed engineer new grad", "new grad data engineer"]
+  },
+  "scan_company_boards": true,
+  "extra_boards": { "greenhouse": [], "lever": [], "ashby": [] },
+  "platforms": { "greenhouse": true, "lever": true, "ashby": true, "workday": false, "workable": true, "smartrecruiters": false },
+  "workers": 8,
+  "review_essays": false,
+  "background_watcher": false
+}
