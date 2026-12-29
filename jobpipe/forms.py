@@ -23,6 +23,21 @@ SCAN = r"""
     const box = el.closest(BOX); if (!box) return '';
     return txt(box.querySelector('legend, .application-label, .ashby-application-form-question-title') || box.querySelector('label'));
   };
+  // A block with several boxes (education: school, degree, start and end dates) names each box on a label next to it,
+  // while the question above is only the block's title. Month and year boxes are told apart by their first entry.
+  const controls = box => box.querySelectorAll('input:not([type="hidden"]), select, textarea, button[aria-haspopup="listbox"]').length;
+  const near = el => {
+    const box = el.closest(BOX); if (!box || controls(box) < 3) return '';
+    for (let n = el.parentElement; n && n !== box; n = n.parentElement) {
+      const l = [...n.children].find(c => c.tagName === 'LABEL' && !c.contains(el));
+      if (l && txt(l)) {
+        const first = el.tagName === 'SELECT' ? txt(el.options[0]) : '';
+        const part = /^(month|year|day)\b/i.exec(first);
+        return txt(l) + (part ? ' ' + part[1] : '');
+      }
+    }
+    return '';
+  };
   const starred = s => /[*✱]|\(required\)/i.test(s);
   const req = (el, label) => el.required || el.getAttribute('aria-required') === 'true' || starred(label)
     || !!el.closest('.application-question')?.querySelector('.required')
@@ -63,7 +78,7 @@ SCAN = r"""
       if (seen.has(key)) return; seen.add(key);
       const options = group.map(g => own(g) || g.value);
       let q = question(el);
-      if (!q || (group.length === 1 && q === options[0])) q = options[0];
+      if (!q || (group.length === 1 && (q === options[0] || (box && controls(box) >= 3)))) q = options[0];
       out.push({ id: tag(el), ids: group.map(tag), type: t, label: q, options,
                  required: req(el, q) || group.some(g => g.required), filled: group.some(g => g.checked),
                  hint: txt(box).slice(0, 1500) });  // the fine print an "I confirm" box refers to
@@ -73,7 +88,7 @@ SCAN = r"""
     const listbox = el.tagName === 'BUTTON';
     if (!vis(el) && t !== 'select' && !combo) return;
     if (el.getAttribute('tabindex') === '-1' && el.getAttribute('aria-hidden') === 'true') return;
-    let label = (listbox ? question(el) : own(el)) || question(el) || el.placeholder || el.name || '';
+    let label = (listbox ? question(el) : own(el)) || near(el) || question(el) || el.placeholder || el.name || '';
     const options = t === 'select' ? [...el.options].filter(o => o.value !== '').map(o => txt(o)) : [];
     let filled = !!el.value;
     if (t === 'select') filled = el.selectedIndex > 0 && el.value !== '';

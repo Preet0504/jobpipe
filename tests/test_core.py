@@ -968,3 +968,42 @@ def test_the_start_button_builds_only_known_commands():
     for name, opts in (("rm", {}), ("run", {"only": "evil"}), ("run", {"limit": -1}), ("run", {"workers": "8; ls"})):
         with pytest.raises(HTTPException):
             server.task_argv(name, opts)
+
+
+def test_education_block_answers_start_end_and_still_student():
+    def ask(label, options=None, kind="text"):
+        return asyncio.run(answers.resolve({"label": label, "type": kind, "options": options or [], "required": True}, JOB, P))
+    assert (ask("Start Date Month", ["January", "August"], "select"), ask("Start Date Year", ["2027", "2025"], "select")) == ("August", "2025")
+    assert (ask("End Date Month", ["January", "May"], "select"), ask("End Date Year", ["2027", "2025"], "select")) == ("May", "2027")
+    assert ask("Still Student?", ["Still Student?"], "checkbox") == "Still Student?"                    # expected to graduate in 2027
+    past = {**P, "education": [{**P["education"][0], "end": "2020-05"}]}
+    assert asyncio.run(answers.resolve({"label": "Still Student?", "type": "checkbox", "options": ["Still Student?"], "required": True}, JOB, past)) is answers.SKIP
+
+
+ASHBY_EDUCATION = """
+<div class="ashby-application-form-field-entry"><label for="edu">Education History</label><div>
+ <div><label for="edu-school">School</label><div><input role="combobox" placeholder="Search schools..."></div></div>
+ <div><label for="edu-degree">Degree</label><input id="edu-degree" type="text"></div>
+ <div><label for="edu-startDate">Start Date</label><div id="edu-startDate">
+   <div><select><option value="" disabled hidden>Month...</option><option value="1">January</option></select></div>
+   <div><select><option value="" disabled hidden>Year...</option><option value="2025">2025</option></select></div></div></div>
+ <div><label for="edu-endDate">End Date</label><div id="edu-endDate">
+   <div><select><option value="" disabled hidden>Month...</option><option value="1">January</option></select></div>
+   <div><select><option value="" disabled hidden>Year...</option><option value="2025">2025</option></select></div></div></div>
+ <div><input type="checkbox" id="edu-isCurrent"><label for="edu-isCurrent">Still Student?</label></div>
+</div></div>"""
+
+
+def test_boxes_inside_one_block_are_named_by_their_own_labels():
+    from playwright.sync_api import sync_playwright
+    from jobpipe import forms
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except Exception:
+            pytest.skip("no browser installed")
+        page = browser.new_page()
+        page.set_content(ASHBY_EDUCATION)
+        found = page.evaluate(forms.SCAN)
+        browser.close()
+    assert [f["label"] for f in found] == ["School", "Degree", "Start Date Month", "Start Date Year", "End Date Month", "End Date Year", "Still Student?"]

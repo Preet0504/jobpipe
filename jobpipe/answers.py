@@ -351,6 +351,10 @@ async def _direct(field, job, p, store):
         return missing
     if any(re.search(r"text messag|\bsms\b|whatsapp", o, re.I) for o in options):  # consent to be texted: decline
         return next((o for o in options if re.match(r"\s*no\b|i do not", o, re.I)), SKIP)
+    if field["type"] == "checkbox" and len(options) <= 1 and re.fullmatch(r"\W*(still (a )?student|currently (a )?(student|enrolled|attending))\W*", label, re.I):
+        year, month = p["education"][0]["end"].split("-")  # a box about your first school: ticked while its end date is still ahead
+        today = datetime.date.today()
+        return (options[0] if options else True) if (int(year), int(month)) >= (today.year, today.month) else SKIP
     # Arbitration and work-product agreements: only because you said yes to them. Non-competes still come to you.
     terms = f"{label} {hint}"
     if (p.get("facts") or {}).get("accepts_agreements") and re.search(r"arbitration|work product", terms, re.I) \
