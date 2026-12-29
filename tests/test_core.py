@@ -800,6 +800,25 @@ def test_an_email_from_zoom_is_never_read_as_an_employers():
     assert any(t in "zoom <no-reply@zoom.us>" for t in mail.TOOL_SENDERS)
 
 
+def test_the_senders_to_ignore_come_from_the_page_and_fall_back_to_zoom(monkeypatch):
+    from jobpipe import mail
+    monkeypatch.setattr(mail, "filters", lambda: {})
+    assert mail.skipped_senders() == ("zoom.us", "zoom.com")
+    monkeypatch.setattr(mail, "filters", lambda: {"skip_mail_senders": ["Calendly.com"]})
+    assert mail.skipped_senders() == ("calendly.com",)
+    monkeypatch.setattr(mail, "filters", lambda: {"skip_mail_senders": []})
+    assert mail.skipped_senders() == ()                       # emptied on the page means nothing is skipped
+
+
+def test_head_of_titles_are_skipped_but_ahead_is_not():
+    import json
+    from jobpipe.common import ROOT, norm
+    f = json.loads((ROOT / "config" / "filters.json").read_text())
+    assert "head" in f["exclude_title_keywords"] and f["skip_mail_senders"]
+    assert any(f" {norm(k)} " in " head of engineering " for k in f["exclude_title_keywords"])
+    assert not any(f" {norm(k)} " in " ahead software engineer " for k in f["exclude_title_keywords"])
+
+
 def test_a_role_less_email_changes_a_job_only_when_one_application_is_open(tmp_path):
     store = Store(tmp_path / "t.db")
     _parked(store, "a", "Acme", "Software Engineer", "applied")

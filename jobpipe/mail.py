@@ -3,7 +3,7 @@ import asyncio, datetime as dt, email, html, imaplib, re, threading
 from email.header import decode_header, make_header
 from email.utils import parsedate_to_datetime
 
-from .common import NoVerdict, keychain_get, llm_json, log, norm_company
+from .common import NoVerdict, filters, keychain_get, llm_json, log, norm_company
 
 SERVICE = "jobpipe-gmail"
 MAX_TRIES = 3  # syncs to spend on an email the model cannot read
@@ -14,8 +14,14 @@ APPLICATION_QUERY = ('{subject:"thank you for applying" subject:"thanks for appl
 ALERT_QUERY = "{from:jobalerts-noreply@linkedin.com from:noreply@glassdoor.com from:joinhandshake.com}"
 JOB_LINK = re.compile(r'<a[^>]+href="(https://[^"]*(?:linkedin\.com/(?:comm/)?jobs/view/|glassdoor\.com/(?:partner|job-listing)|'
                       r'joinhandshake\.com/(?:stu/)?(?:jobs|job-search))[^"]*)"[^>]*>(.*?)</a>', re.S | re.I)
-# Tools that send notices about meetings: they are not an employer, whatever the meeting was called.
-TOOL_SENDERS = ("zoom.us",)
+# Tools that send notices about meetings: they are not an employer, whatever the meeting was called. The list is
+# "Mail to skip" on the Profile page (skip_mail_senders in filters.json); this is what you get before you change it.
+TOOL_SENDERS = ("zoom.us", "zoom.com")
+
+
+def skipped_senders():
+    mine = (filters() or {}).get("skip_mail_senders")
+    return tuple(s.lower() for s in mine) if isinstance(mine, list) else TOOL_SENDERS
 _lock = threading.Lock()
 _conn = {}
 
@@ -195,6 +201,7 @@ async def classify(msg):
 
 async def sync(store, user, lookback="1y"):
     """Read new mail into the tracker."""
+    skipped = skipped_senders()
     seen = {r["msg_id"] for r in store.rows("SELECT msg_id FROM seen_mail")}
     messages = await asyncio.to_thread(fetch, user, f"{APPLICATION_QUERY} newer_than:{lookback}", seen)
     if messages:
@@ -204,7 +211,7 @@ async def sync(store, user, lookback="1y"):
         try:
             sender = (msg["from"] or "").lower()
             mine = user.lower() in sender  # what you wrote yourself is no evidence of a stage
-            found = None if mine or any(t in sender for t in TOOL_SENDERS) or extract_code(msg["body"]) else await classify(msg)
+            found = None if mine or any(t in sender for t in skipped) or extract_code(msg["body"]) else await classify(msg)
         except NoVerdict as e:
             # Read again on the next sync, since a lost application could be sent twice, but not forever.
             tries = store.mail_failed(msg["id"])

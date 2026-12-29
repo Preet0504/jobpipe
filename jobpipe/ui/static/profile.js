@@ -300,7 +300,8 @@ function tabSearch() {
            tags("Internship terms", F, "internship_terms", "Only these seasons are kept, for example Summer 2027.", "Summer 2027"),
            tags("Job title must contain one of", F, "role_keywords", "A title with none of these words is skipped.", "software"),
            tags("Skip titles containing", F, "exclude_title_keywords", "senior, staff, manager…", "senior"),
-           tags("Never apply to these companies", F, "exclude_companies", "", "Company name"));
+           tags("Never apply to these companies", F, "exclude_companies", "", "Company name"),
+           tags("Ignore mail from these senders", F, "skip_mail_senders", "Meeting tools like Zoom send notices that are not from an employer. Part of an address is enough, such as zoom.us.", "zoom.us"));
   const sw = el("div", "f wide"); sw.append(toggle("Include remote jobs", F, "remote_ok"));
   F.sponsorship = F.sponsorship || {}; sw.append(toggle("Skip jobs that say they do not sponsor visas", F.sponsorship, "exclude_no_sponsorship"), toggle("Skip jobs that need citizenship or a clearance", F.sponsorship, "exclude_citizenship_or_clearance"));
   f.append(sw); s.append(f); out.push(s);

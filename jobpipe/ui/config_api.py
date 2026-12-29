@@ -202,7 +202,7 @@ FILTERS = {
     "min_salary_annual_usd": _num(0, 10_000_000, null=True), "min_hourly_usd": _num(0, 10_000, null=True),
     "sponsorship": _flags_of("exclude_no_sponsorship", "exclude_citizenship_or_clearance"),
     "min_match_score": lambda v: int(_num(0, 100)(v)), "max_per_company": lambda v: int(_num(0, 1000)(v)),
-    "exclude_companies": _words, "jobright": _jobright, "scan_company_boards": _flag, "extra_boards": _boards,
+    "exclude_companies": _words, "skip_mail_senders": _words, "jobright": _jobright, "scan_company_boards": _flag, "extra_boards": _boards,
     "platforms": _platforms, "workers": lambda v: int(_num(1, 16)(v)), "review_essays": _flag, "background_watcher": _flag,
 }
 PROVIDERS = ("ollama", "openai")

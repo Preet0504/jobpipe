@@ -4,7 +4,7 @@
   "graduation_year": 2027,
   "internship_terms": ["Summer 2027"],
   "role_keywords": ["software", "backend", "back end", "full stack", "fullstack", "frontend", "data engineer", "data analyst", "analytics engineer", "machine learning", "ml engineer", "ai engineer", "platform engineer", "infrastructure", "forward deployed", "solutions engineer", "developer", "sde", "swe"],
-  "exclude_title_keywords": ["senior", "sr", "staff", "principal", "lead", "manager", "director", "ii", "iii", "iv", "phd", "mechanical", "electrical", "civil", "hardware", "firmware", "sales", "nurse", "engineer 2", "engineer 3"],
+  "exclude_title_keywords": ["senior", "sr", "staff", "principal", "lead", "head", "manager", "director", "ii", "iii", "iv", "phd", "mechanical", "electrical", "civil", "hardware", "firmware", "sales", "nurse", "engineer 2", "engineer 3"],
   "country": "US",
   "remote_ok": true,
   "max_years_experience": 2,
@@ -14,6 +14,7 @@
   "min_match_score": 55,
   "max_per_company": 5,
   "exclude_companies": [],
+  "skip_mail_senders": ["zoom.us", "zoom.com"],
   "jobright": {
     "enabled": true,
     "pages": 5,
