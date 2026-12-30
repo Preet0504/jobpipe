@@ -12,8 +12,11 @@ fills in the application forms, and keeps a tracker of every reply.
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-local%20models-000000?logo=ollama&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
+[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pretz)
 
 <img src="docs/home.png" alt="jobpipe's Home page: six workers filling in applications at once, with a Start button and a list of what needs you" width="900">
+
+<sub>Free and open source. If it saves you some evenings, <a href="https://buymeacoffee.com/pretz">buy me a coffee ☕</a>.</sub>
 
 </div>
 
