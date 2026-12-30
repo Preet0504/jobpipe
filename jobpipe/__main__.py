@@ -118,10 +118,11 @@ async def match_jobs(store, jobs, p, f, queue, only, limit):
                 why = store.duplicate_reason(job, f["max_per_company"])
                 if why:
                     return reject(job, "duplicate", why)
+                where = discover.COUNTRY_NAMES.get((f.get("country") or "").upper())
                 if not discover.location_ok(job.get("location"), f):  # also covers jobs stored by earlier runs
-                    return reject(job, "rejected_filter", "outside the US")
-                if f.get("country") == "US" and discover.location_unclear(job.get("location")) and not await match.in_us(job["location"]):
-                    return reject(job, "rejected_filter", "outside the US")
+                    return reject(job, "rejected_filter", f"outside {where or 'your country'}")
+                if where and discover.location_unclear(job.get("location"), f["country"]) and not await match.in_country(job["location"], where):
+                    return reject(job, "rejected_filter", f"outside {where}")
                 if job["status"] == "new":
                     details = await discover.fetch_details(client, job, cache)
                     if details is None:

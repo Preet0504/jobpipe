@@ -217,6 +217,9 @@ Today, yes, for the tracker and for security codes some sites email you. Practic
 - The **Tracker** stages come from a small local model reading your email. They can be wrong: open the email before acting on an interview or an offer.
 - Applications are only as good as your saved answers. A bigger model reads better and is slower.
 - Everything depends on third-party forms that change without notice.
+- **Any kind of job, not only software.** On Profile → Job search, describe the jobs you want in your own words and press "Fill the lists for me": your local model turns it into title words and search phrases, and reads the same description when it scores every job. The Country setting works for the US, India, the UK, Canada, Australia, Germany, France, Ireland, the Netherlands, Singapore and the UAE, or leave it empty for anywhere.
+- It only reads company job boards (Greenhouse, Lever, Ashby, Workable) and your Jobright search. Sites such as Naukri, LinkedIn and Indeed are not automated, so roles that are mostly advertised there (much sales and retail hiring, for example) will be thin.
+- Questions on the forms about work authorization are worded for the US. Outside it, expect more questions to land in your Inbox.
 
 ## Contributing
 

@@ -5,7 +5,7 @@ Everything is checked before it is saved, and the file it replaces is kept next 
 import copy, json, re, shutil
 from pathlib import Path
 
-from .. import common, mail, osutil
+from .. import common, discover, mail, osutil
 from ..common import CONFIG, ROOT, load, local_url, save, window_seconds
 
 STARTER = Path(__file__).resolve().parent.parent / "starter_profile.json"
@@ -194,10 +194,25 @@ def _job_types(v):
     return v
 
 
+def _text(limit):
+    def check(v):
+        if not isinstance(v, str) or len(v) > limit:
+            raise Invalid(f"keep it under {limit} characters")
+        return v.strip()
+    return check
+
+
+def _country(v):
+    code = v.strip().upper() if isinstance(v, str) else None
+    if code is None or (code and code not in discover.COUNTRY_NAMES):
+        raise Invalid("choose one of: " + ", ".join(sorted(discover.COUNTRY_NAMES)) + ", or leave it empty to look everywhere")
+    return code
+
+
 FILTERS = {
-    "posted_within": _window, "job_types": _job_types, "graduation_year": lambda v: int(_num(2000, 2100)(v)),
+    "want": _text(600), "posted_within": _window, "job_types": _job_types, "graduation_year": lambda v: int(_num(2000, 2100)(v)),
     "internship_terms": _words, "role_keywords": _words, "exclude_title_keywords": _words,
-    "country": lambda v: v if isinstance(v, str) and re.fullmatch(r"[A-Za-z]{0,2}", v) else (_ for _ in ()).throw(Invalid("use a two-letter code such as US")),
+    "country": _country,
     "remote_ok": _flag, "max_years_experience": lambda v: int(_num(0, 30)(v)),
     "min_salary_annual_usd": _num(0, 10_000_000, null=True), "min_hourly_usd": _num(0, 10_000, null=True),
     "sponsorship": _flags_of("exclude_no_sponsorship", "exclude_citizenship_or_clearance"),
@@ -211,7 +226,7 @@ MODEL_NAME = re.compile(r"^[\w.:/@+-]{1,200}$")
 
 
 def read_settings():
-    return {"filters": common.filters() or {}, **common.settings(), "os": osutil.NAME,
+    return {"filters": common.filters() or {}, **common.settings(), "os": osutil.NAME, "countries": discover.COUNTRY_NAMES,
             "browsers": {k: bool(osutil.browser_path(k)) for k in ("chrome", "msedge")},
             "paths": {"config": str(CONFIG), "data": str(common.DATA)}}
 
@@ -256,6 +271,39 @@ def save_settings(body):
         _backup(CONFIG / "settings.json")
         save(CONFIG / "settings.json", have)
     return read_settings()
+
+
+async def suggest_filters(want):
+    """Turn a description of the jobs someone wants, in their own words, into title words and search phrases for the
+    lists on the page. They are suggestions: nothing is saved until the person saves."""
+    want = str(want or "").strip()[:600]
+    if len(want) < 3:
+        raise Invalid("describe the jobs you want first")
+    f = common.filters() or {}
+    place = discover.COUNTRY_NAMES.get((f.get("country") or "").upper())
+    out = await common.llm_json(
+        f'A person describes the jobs they want: "{want}".\n' + (f"They are looking in {place}.\n" if place else "")
+        + "Reply with JSON: {\"role_keywords\": [...], \"exclude_title_keywords\": [...], \"queries\": [...]}.\n"
+        "role_keywords: 8 to 25 lowercase words or short phrases that appear in the titles of jobs they would take, with the "
+        "usual synonyms and abbreviations that people really use. exclude_title_keywords: words in a title that mean a different kind or level of job "
+        "than they want (seniority words when they want an entry-level job; nothing that they asked for). queries: 5 to 9 phrases "
+        "to type into a job search site, each a job title with its level.", think="low")
+
+    def words(v, n, long=40):
+        seen = []
+        for x in v if isinstance(v, list) else []:
+            x = re.sub(r"\s+", " ", str(x)).strip().lower()[:long]
+            if x and x not in seen:
+                seen.append(x)
+        return seen[:n]
+    roles = words(out.get("role_keywords"), 30)
+    # A word that is part of a job they asked for is never a reason to skip a title ("executive" in "account executive").
+    asked = set(re.findall(r"[a-z0-9+#.]+", want.lower())) | {w for k in roles for w in k.split()}
+    result = {"role_keywords": roles, "queries": words(out.get("queries"), 9, 90),
+              "exclude_title_keywords": [x for x in words(out.get("exclude_title_keywords"), 30) if not set(x.split()) & asked]}
+    if not result["role_keywords"]:
+        raise Invalid("the model did not give usable words. Try again, or describe the jobs a little more.")
+    return result
 
 
 # ---------- Gmail ----------

@@ -318,6 +318,16 @@ def create_app(store, is_demo):
                 "Start Ollama, or " + osutil.ollama_hint() if llm["provider"] == "ollama" else "Start your model server and turn on its local API.")
         return {"models": models, "base": common.llm_base(llm), "error": error, "recommended": hardware.recommend()["model"]}
 
+    @app.post("/api/settings/suggest")
+    async def suggest(body: dict):
+        not_in_demo()
+        try:
+            return await config_api.suggest_filters(body.get("want"))
+        except config_api.Invalid as e:
+            raise HTTPException(400, str(e))
+        except Exception:
+            raise HTTPException(502, "could not reach the model. Check Profile, Models.")
+
     @app.post("/api/models/test")
     async def test_model(body: dict):
         llm, name = llm_from(body), str(body.get("model") or "").strip()

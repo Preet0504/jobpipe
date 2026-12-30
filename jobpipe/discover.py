@@ -60,7 +60,7 @@ def job_type(title):
 
 def title_ok(title, f, curated=False):
     t = f" {norm(title)} "
-    if f.get("country") == "US" and ABROAD.search(title) and not US.search(title):
+    if _foreign_title(title, f.get("country")):
         return False
     if job_type(title) not in f["job_types"]:
         return False
@@ -69,7 +69,7 @@ def title_ok(title, f, curated=False):
     years = re.findall(r"\b20[2-3]\d\b", title)
     if years and str(f["graduation_year"]) not in years:
         return False
-    return curated or any(f" {norm(k)} " in t for k in f["role_keywords"])
+    return curated or not f["role_keywords"] or any(f" {norm(k)} " in t for k in f["role_keywords"])  # no words: the model judges every title
 
 
 US = re.compile(r"\b(united states|usa|u\.s\.|remote - us|us remote)\b|"
@@ -84,22 +84,70 @@ ANYWHERE = re.compile(r"\b(remote|hybrid|distributed|on-?site|flexible|anywhere|
 ABROAD = re.compile(r"\b(india|canada|united kingdom|uk|england|london|germany|berlin|france|paris|ireland|dublin|poland|singapore|japan|tokyo|china|australia|brazil|mexico|israel|netherlands|amsterdam|spain|toronto|vancouver|bangalore|bengaluru|korea|taiwan|emea|apac|latam|europe|philippines|romania|portugal|switzerland|sweden|brussels|belgium|colombia|bogota|argentina|chile|costa rica|vietnam|indonesia|malaysia|dubai|uae|hong kong|italy|denmark|norway|finland|austria|czech|hungary|estonia|lithuania|serbia|ukraine|turkey|egypt|nigeria|kenya|south africa|new zealand|scotland|edinburgh|bristol|munich|sydney|melbourne|tel aviv|warsaw|madrid|lisbon|stockholm|zurich|hyderabad|pune|mumbai|delhi|gurgaon|chennai|shanghai|beijing|seoul|montreal|ottawa|mexico city|sao paulo|wroclaw|krakow|auckland|nz|beirut|lebanon|belo horizonte|bra|bucharest|chandigarh|hanoi|ho chi minh|porto|manila|oman|muscat|vilnius|zagreb|ontario|british columbia|alberta|bulgaria|czechia|greece|latvia|croatia|slovakia|slovenia|luxembourg|iceland|peru|uruguay|pakistan|bangladesh|sri lanka|thailand|saudi|quebec|québec|montréal)\b", re.I)
 
 
+# Places that name a country other than the US, for the Country setting. The US keeps its own, much longer, list above.
+COUNTRY_NAMES = {"US": "the United States", "IN": "India", "GB": "the United Kingdom", "CA": "Canada", "AU": "Australia", "DE": "Germany",
+                 "FR": "France", "IE": "Ireland", "NL": "the Netherlands", "SG": "Singapore", "AE": "the United Arab Emirates"}
+PLACES = {
+    "IN": "india|bangalore|bengaluru|hyderabad|pune|mumbai|navi mumbai|delhi|new delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|kochi|jaipur|"
+          "chandigarh|indore|thiruvananthapuram|trivandrum|coimbatore|nagpur|bhubaneswar|lucknow|vadodara|surat|mysore|mysuru",
+    "GB": "united kingdom|uk|great britain|england|scotland|wales|northern ireland|london|manchester|edinburgh|bristol|birmingham|leeds|glasgow|cambridge|oxford|cardiff|belfast",
+    "CA": "canada|toronto|vancouver|montreal|montréal|ottawa|calgary|waterloo|edmonton|ontario|british columbia|alberta|quebec|québec",
+    "AU": "australia|sydney|melbourne|brisbane|perth|canberra|adelaide",
+    "DE": "germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|cologne|köln|stuttgart|düsseldorf",
+    "FR": "france|paris|lyon|toulouse|marseille|nice",
+    "IE": "ireland|dublin|cork|galway|limerick",
+    "NL": "netherlands|the netherlands|amsterdam|rotterdam|utrecht|eindhoven|the hague",
+    "SG": "singapore",
+    "AE": "united arab emirates|uae|dubai|abu dhabi",
+}
+_home = {}
+
+
+def home(country):
+    """The pattern for the places of this country, or None when jobpipe does not know it (then nothing is filtered)."""
+    code = (country or "").upper()
+    if code == "US":
+        return US
+    if code in PLACES and code not in _home:
+        _home[code] = re.compile(r"\b(" + PLACES[code] + r")\b", re.I)
+    return _home.get(code)
+
+
+def _foreign(part, country):
+    """A place in this text that is outside the wanted country."""
+    h = home(country)
+    if (country or "").upper() == "US":
+        return bool(ABROAD.search(part))
+    return bool((US.search(part) or ABROAD.search(part)) and not h.search(part))
+
+
+def _foreign_title(title, country):
+    h = home(country)
+    if h is None:
+        return False
+    return _foreign(title, country) and not (country.upper() == "US" and US.search(title))
+
+
 def location_ok(location, f):
-    if f.get("country") != "US" or not location:
+    h = home(f.get("country"))
+    if h is None or not location:
         return True
     if not f.get("remote_ok", True) and re.fullmatch(r"\s*remote.*", location, re.I):
         return False
-    # Any foreign place in the list means a US place must be named too (and "Bangalore, IN" is not Indiana).
+    # Any foreign place in the list means a place in your country must be named too (and "Bangalore, IN" is not Indiana).
+    country = f["country"]
     parts = [part for part in location.split(";") if part.strip()]
-    if not any(ABROAD.search(part) for part in parts):
+    if not any(_foreign(part, country) for part in parts):
         return True
-    return any(US.search(part) and not ABROAD.search(part) for part in parts)
+    return any(h.search(part) and not _foreign(part, country) for part in parts)
 
 
-def location_unclear(location):
-    """A place that names neither the US nor anywhere we know abroad ("Carlsbad", "Porto Alegre"): ask the model."""
+def location_unclear(location, country="US"):
+    """A place that names neither your country nor anywhere we know abroad ("Carlsbad", "Porto Alegre"): ask the model."""
+    h = home(country)
     parts = [part for part in (location or "").split(";") if part.strip()]
-    return bool(parts) and not any(US.search(part) or ANYWHERE.search(part) or ABROAD.search(part) for part in parts)
+    return bool(parts) and h is not None and not any(
+        h.search(part) or US.search(part) or ANYWHERE.search(part) or ABROAD.search(part) for part in parts)
 
 
 def strip_html(s):

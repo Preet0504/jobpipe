@@ -290,15 +290,26 @@ function tabSearch() {
   const F = S.filters, out = [];
   let s = section("What to look for", "", "filters"), f = el("div", "form");
   const types = el("div", "f wide"); types.append(el("label", "lab", "Kinds of jobs"));
-  const row = el("div", "row"); [["new_grad", "New-grad, full-time"], ["internship", "Internships"]].forEach(([k, t]) => {
+  const row = el("div", "row"); [["new_grad", "Full-time jobs"], ["internship", "Internships"]].forEach(([k, t]) => {
     const w = el("label", "switch"), c = el("input"); c.type = "checkbox"; c.checked = (F.job_types || []).includes(k);
     c.onchange = () => { const set = new Set(F.job_types || []); c.checked ? set.add(k) : set.delete(k); F.job_types = [...set]; touching = "filters"; touch(); };
     w.append(c, el("span", "", t)); row.append(w); }); types.append(row); f.append(types);
   touching = "filters";
+  const want = field("Describe the jobs you want, in your own words", F, "want", {area: 1, wide: 1, placeholder: "Sales development or account executive roles at SaaS companies in India, entry level or one to three years in", hint: "jobpipe's model reads this when it scores every job, so it works for any kind of job. The button below turns it into the title words and search phrases in the lists."});
+  const fill = button("Fill the lists for me", "btn", async () => {
+    fill.disabled = true; fill.textContent = "Asking your model…";
+    try {
+      const r = await api("/api/settings/suggest", {want: F.want || ""});
+      F.role_keywords = r.role_keywords; F.exclude_title_keywords = r.exclude_title_keywords;
+      F.jobright = F.jobright || {}; if (r.queries.length) F.jobright.queries = r.queries;
+      touching = "filters"; touch(); toast("Lists filled in. Look them over, then save.", "good"); paint();
+    } catch (e) { toast(e.message, "bad"); fill.disabled = false; fill.textContent = "Fill the lists for me"; }
+  });
+  want.append(fill); f.append(want);
   f.append(field("Graduation year", F, "graduation_year", {type: "number", num: 1}), field("Posted within", F, "posted_within", {datalist: ["24h", "3d", "7d", "14d", "30d"], hint: "24h, 7d, 2w, 1m. Newer postings get fewer other applicants."}),
-           field("Country", F, "country", {hint: "Two letters, such as US. Jobs outside it are skipped."}), field("Most years of experience a job may ask for", F, "max_years_experience", {type: "number", num: 1}),
+           field("Country", F, "country", {datalist: Object.keys(S.countries || {US: 1}), hint: `Only jobs in this country are kept: ${Object.entries(S.countries || {}).map(([k, v]) => k + " " + v.replace(/^the /, "")).join(", ")}. Leave empty for anywhere.`}), field("Most years of experience a job may ask for", F, "max_years_experience", {type: "number", num: 1}),
            tags("Internship terms", F, "internship_terms", "Only these seasons are kept, for example Summer 2027.", "Summer 2027"),
-           tags("Job title must contain one of", F, "role_keywords", "A title with none of these words is skipped.", "software"),
+           tags("Job title must contain one of", F, "role_keywords", "A title with none of these words is skipped. Leave it empty to let your model judge every title.", "software"),
            tags("Skip titles containing", F, "exclude_title_keywords", "senior, staff, manager…", "senior"),
            tags("Never apply to these companies", F, "exclude_companies", "", "Company name"),
            tags("Ignore mail from these senders", F, "skip_mail_senders", "Meeting tools like Zoom send notices that are not from an employer. Part of an address is enough, such as zoom.us.", "zoom.us"));

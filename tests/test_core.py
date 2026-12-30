@@ -1007,3 +1007,61 @@ def test_boxes_inside_one_block_are_named_by_their_own_labels():
         found = page.evaluate(forms.SCAN)
         browser.close()
     assert [f["label"] for f in found] == ["School", "Degree", "Start Date Month", "Start Date Year", "End Date Month", "End Date Year", "Still Student?"]
+
+
+@pytest.mark.parametrize("country,location,ok", [
+    ("IN", "Bangalore, India", True), ("IN", "Pune", True), ("IN", "Remote", True), ("IN", "Bangalore, IN", True),
+    ("IN", "Mumbai; London", True), ("IN", "Chicago, IL", False), ("IN", "Remote - US", False), ("IN", "Toronto, ON, Canada", False),
+    ("IN", "London; New York, NY", False), ("GB", "London", True), ("GB", "Bangalore, India", False),
+    ("CA", "Toronto, ON", True), ("CA", "San Jose, CA", False), ("", "Bangalore, India", True), ("US", "Bangalore, India", False),
+])
+def test_country_setting_keeps_only_that_country(country, location, ok):
+    assert discover.location_ok(location, {**F, "country": country}) is ok
+
+
+def test_country_setting_applies_to_titles_and_unclear_places():
+    f = {**F, "country": "IN", "role_keywords": ["sales"], "exclude_title_keywords": []}
+    assert discover.title_ok("Sales Development Representative (Mumbai)", f)
+    assert not discover.title_ok("Sales Development Representative (New York)", f)
+    assert not discover.location_unclear("Pune", "IN") and discover.location_unclear("Carlsbad", "IN")
+
+
+def test_country_setting_is_validated_on_the_page():
+    from jobpipe.ui import config_api
+    assert config_api.FILTERS["country"]("in") == "IN" and config_api.FILTERS["country"]("") == ""
+    with pytest.raises(config_api.Invalid):
+        config_api.FILTERS["country"]("ZZ")
+
+
+def test_scoring_prompt_follows_the_settings_not_one_kind_of_job():
+    from jobpipe import match
+    job = {"title": "Sales Development Representative", "company": "Acme", "location": "Pune, India", "description": "Outbound sales."}
+    mine = {**F, "country": "IN", "want": "SDR or account executive roles at SaaS companies", "max_years_experience": 3,
+            "sponsorship": {"exclude_no_sponsorship": False, "exclude_citizenship_or_clearance": False}}
+    text = match.score_prompt(job, P, mine).split("\n\nJOB:")[1]            # the instructions, not the candidate's own data
+    assert "outside India" in text and "SaaS companies" in text
+    assert "United States" not in text and "sponsor" not in text and "clearance" not in text
+    us = match.score_prompt(job, P, {**F, "want": ""}).split("\n\nJOB:")[1]
+    assert "outside the United States" in us and "explicit refusal to sponsor" in us
+    senior = match.score_prompt(job, P, {**mine, "max_years_experience": 8})
+    assert "graduates" not in senior and "entry-level hire" not in senior
+
+
+def test_no_title_words_means_the_model_judges_every_title():
+    f = {**F, "role_keywords": [], "exclude_title_keywords": ["senior"]}
+    assert discover.title_ok("Account Executive", f) and not discover.title_ok("Senior Account Executive", f)
+
+
+def test_describing_jobs_fills_clean_lists_without_saving(monkeypatch):
+    from jobpipe.ui import config_api
+    async def model(prompt, **k):
+        assert "account executive" in prompt and "India" in prompt
+        return {"role_keywords": ["Sales  Development", "sdr", "sdr", 7, "", "account executive"], "exclude_title_keywords": ["senior", "vp", "executive"], "queries": ["sdr entry level " * 8]}
+    monkeypatch.setattr(config_api.common, "llm_json", model)
+    monkeypatch.setattr(config_api.common, "filters", lambda: {"country": "IN"})
+    out = asyncio.run(config_api.suggest_filters("account executive roles at SaaS companies"))
+    assert out["role_keywords"] == ["sales development", "sdr", "7", "account executive"]
+    assert out["exclude_title_keywords"] == ["senior", "vp"]            # "executive" is part of a job they asked for
+    assert len(out["queries"][0]) == 90
+    with pytest.raises(config_api.Invalid):
+        asyncio.run(config_api.suggest_filters(" "))
