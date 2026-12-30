@@ -11,13 +11,10 @@ fills in the application forms, and keeps a tracker of every reply.
 ![Playwright](https://img.shields.io/badge/Playwright-browser%20automation-2ead33?logo=playwright&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-local%20models-000000?logo=ollama&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
+
+<a href="https://buymeacoffee.com/pretz"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" height="40"></a>
 
 <img src="docs/home.png" alt="jobpipe's Home page: six workers filling in applications at once, with a Start button and a list of what needs you" width="900">
-
-<a href="https://buymeacoffee.com/pretz"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=pretz&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="60"></a><br>
-<sub>Free and open source. If it saves you some evenings, this is how to say thanks.</sub>
-
 </div>
 
 ---
